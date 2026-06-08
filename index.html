@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash Generator / 哈希值生成器</title>
+    <style>
+        /* 定義明亮模式變數 */
+        :root {
+            --bg-color: #ffffff;
+            --container-bg: #ffffff;
+            --text-main: #000000;
+            --border-color: #000000;
+            --input-bg: #ffffff;
+            --result-bg: #f2f2f2;
+            --btn-bg: #000000;
+            --btn-text: #ffffff;
+            --btn-hover: #333333;
+        }
+
+        /* 定義暗色模式變數 */
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --container-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --border-color: #ffffff;
+            --input-bg: #2d2d2d;
+            --result-bg: #2d2d2d;
+            --btn-bg: #ffffff;
+            --btn-text: #000000;
+            --btn-hover: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .container {
+            background-color: var(--container-bg);
+            padding: 40px;
+            border: 2px solid var(--border-color);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            transition: border-color 0.2s;
+        }
+        h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-control {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-control:hover {
+            background-color: var(--text-main);
+            color: var(--container-bg);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        textarea, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+        textarea {
+            resize: vertical;
+            height: 90px;
+        }
+        input[type="number"] {
+            font-weight: 600;
+        }
+        .btn-main {
+            width: 100%;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background-color 0.1s, border-color 0.2s;
+        }
+        .btn-main:hover {
+            background-color: var(--btn-hover);
+        }
+        .result-box {
+            margin-top: 25px;
+            background-color: var(--result-bg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .result-title {
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        #output {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--container-bg);
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            min-height: 20px;
+            word-break: break-all;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <h2 id="ui-title">HASH GENERATOR</h2>
+        <div class="controls">
+            <button class="btn-control" onclick="toggleTheme()" id="ui-theme-btn">Dark</button>
+            <button class="btn-control" onclick="toggleLanguage()" id="ui-lang-btn">EN / 中文</button>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label id="ui-label-input" for="inputText">Input String</label>
+        <textarea id="inputText" placeholder=""></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label id="ui-label-length" for="hashLength">Hash Length (1 - 64)</label>
+        <input type="number" id="hashLength" value="32" min="1" max="64">
+    </div>
+    
+    <button class="btn-main" onclick="generateHash()" id="ui-btn-generate">Generate</button>
+    
+    <div class="result-box">
+        <div class="result-header">
+            <span class="result-title" id="ui-label-result">Output</span>
+            <button class="btn-control" onclick="copyResult()" id="ui-btn-copy">Copy</button>
+        </div>
+        <div id="output"></div>
+    </div>
+</div>
+
+<script>
+    // 雙語字典配置
+    const i18n = {
+        en: {
+            title: "HASH GENERATOR",
+            labelInput: "Input String",
+            placeholderInput: "Enter text to hash...",
+            labelLength: "Specified Length (1 - 64 chars)",
+            btnGenerate: "Generate Hash",
+            labelResult: "Output Result",
+            btnCopy: "Copy",
+            msgEmpty: "Please enter some text first.",
+            msgSuccess: "Copied to clipboard!",
+            msgFail: "Copy failed, please copy manually.",
+            themeLight: "Light",
+            themeDark: "Dark"
+        },
+        zh: {
+            title: "哈希值生成器",
+            labelInput: "輸入字串",
+            placeholderInput: "請輸入要加密的文字...",
+            labelLength: "指定輸出長度 (1 - 64 碼)",
+            btnGenerate: "生成 Hash",
+            labelResult: "輸出結果",
+            btnCopy: "複製",
+            msgEmpty: "請先輸入文字",
+            msgSuccess: "已成功複製到剪貼簿！",
+            msgFail: "複製失敗，請手動複製",
+            themeLight: "明亮",
+            themeDark: "暗色"
+        }
+    };
+
+    let currentLang = 'zh'; // 預設繁體中文
+
+    // 初始化與切換語系 UI
+    function updateUI() {
+        const lang = i18n[currentLang];
+        document.getElementById('ui-title').innerText = lang.title;
+        document.getElementById('ui-label-input').innerText = lang.labelInput;
+        document.getElementById('inputText').placeholder = lang.placeholderInput;
+        document.getElementById('ui-label-length').innerText = lang.labelLength;
+        document.getElementById('ui-btn-generate').innerText = lang.btnGenerate;
+        document.getElementById('ui-label-result').innerText = lang.labelResult;
+        document.getElementById('ui-btn-copy').innerText = lang.btnCopy;
+        
+        // 更新主題按鈕文字
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        document.getElementById('ui-theme-btn').innerText = currentTheme === 'dark' ? lang.themeLight : lang.themeDark;
+
+        // 同步提示文字
+        const outputDiv = document.getElementById('output');
+        if (outputDiv.innerText === i18n.en.msgEmpty || outputDiv.innerText === i18n.zh.msgEmpty) {
+            outputDiv.innerText = lang.msgEmpty;
+        }
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        updateUI();
+    }
+
+    // 切換明亮/暗色主題
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        let newTheme = 'light';
+        
+        if (currentTheme !== 'dark') {
+            newTheme = 'dark';
+        }
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        document.getElementById('ui-theme-btn').innerText = newTheme === 'dark' ? i18n[currentLang].themeLight : i18n[currentLang].themeDark;
+    }
+
+    // 偵測使用者系統預設的顏色偏好
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    }
+
+    // Web Crypto API 原生 SHA-256
+    async function sha256(message) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // 生成雜湊值
+    async function generateHash() {
+        const text = document.getElementById('inputText').value;
+        const lengthInput = document.getElementById('hashLength');
+        let length = parseInt(lengthInput.value, 10);
+        const lang = i18n[currentLang];
+
+        if (isNaN(length) || length < 1) {
+            length = 32;
+            lengthInput.value = 32;
+        } else if (length > 64) {
+            length = 64;
+            lengthInput.value = 64;
+        }
+
+        if (!text.trim()) {
+            document.getElementById('output').innerText = lang.msgEmpty;
+            return;
+        }
+
+        const fullHash = await sha256(text);
+        document.getElementById('output').innerText = fullHash.substring(0, length);
+    }
+
+    // 複製功能
+    function copyResult() {
+        const outputText = document.getElementById('output').innerText;
+        const lang = i18n[currentLang];
+        
+        if (!outputText || outputText === i18n.en.msgEmpty || outputText === i18n.zh.msgEmpty) {
+            return;
+        }
+        
+        navigator.clipboard.writeText(outputText).then(() => {
+            alert(lang.msgSuccess);
+        }).catch(err => {
+            alert(lang.msgFail);
+        });
+    }
+
+    // 頁面載入時初始化 UI
+    updateUI();
+</script>
+
+</body>
+</html>
